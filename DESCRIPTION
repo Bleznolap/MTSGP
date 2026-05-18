@@ -1,0 +1,14 @@
+Package: MTSGP
+Title: Meta-analysis and Transfer learning of Summary statistics for Genomic Prediction
+Version: 0.1.0
+Authors@R: c(person("Blessing", "Olabosoye", email = "bleznolap@gmail.com", role = c("aut", "cre")))
+Description: A meta-analysis and transfer learning package for computing genomic prediction.
+License: GPL (>= 3)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3
+Imports: 
+    kableExtra,
+    knitr
+Depends: 
+    R (>= 4.5.2)
