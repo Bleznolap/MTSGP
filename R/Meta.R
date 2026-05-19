@@ -1,20 +1,19 @@
 #' Meta-analysis for Genomic Prediction
 #'
 #' @description
-#' The meta_gp function computes meta-GBLUP using summary statistics of training populations
+#' The function computes meta-GBLUP using summary statistics of training populations
 #'
-#' @param gVar genetic variance for the validation population
-#' @param N a vector of sample size for the training sets
-#' @param ... a concatenation of genetic variance and a dataframe containing SNP effects(ghat) and their variances (var_ghat). For instance:
-#'        c(gv1, df_SNP1, gV2, df_SNP2), where gV1 and df_SNP1 are the geentiv variance and dataframe containing SNP effects and their variances for population 1.
+#' @param gVar genetic variance for the validation population. Default is NULL.
+#' @param N a vector of sample size for the training population
+#' @param ... additional arguments. A concatenation of genetic variance and a dataframe containing SNP effects(ghat) and their variances (var_ghat). For instance:
+#'        c(gv1, df_SNP1, gV2, df_SNP2), where gV1 and df_SNP1 are the genetic variance and dataframe containing SNP effects and their variances for population 1.
 #'        In the SNP dataframe, ensure the columns are ghat for SNP effects and var_ghat for variance of SNP effects.
 #'
 #' @returns A list of meta-estimated fixed SNP effects, SNP effects with meta-genetic variance, SNP effects with validation population genetic variance, variance of SNP effects with meta-genetic variance, and meta-genetic variance
-#' @author Blessing Olaboosye
+#' @author Blessing Olabosoye
 #' @export
 #'
-#' @examples
-meta_gp <- function(gVar,N, ...){
+MAGP <- function(gVar=NULL,N, ...){
   num <- N
   objs <- list(...)
   n_combinations <- length(objs) / 2
@@ -69,7 +68,13 @@ meta_gp <- function(gVar,N, ...){
   beta_Meta <- all_beta/all_wgt
   SE_Meta <- sqrt(1/all_wgt)
   ghat_Meta <- (var_g)*(beta_Meta/(SE_Meta^2))
-  ghat_Meta2 <- gVar*(beta_Meta/(SE_Meta^2))
+
+  if(is.null(gVar)){
+    ghat_Meta2 <- ghat_Meta
+  }else{
+    ghat_Meta2 <- gVar*(beta_Meta/(SE_Meta^2))
+  }
+
   var_ghat_Meta <- var_g^2/(SE_Meta^2)
   table_M <- {combined_table <- cbind(head(SE_Meta), head(beta_Meta), head(ghat_Meta))
 
@@ -79,4 +84,49 @@ meta_gp <- function(gVar,N, ...){
 
   return(list(results=results, beta_Meta=beta_Meta, SE_Meta=SE_Meta,
               ghat= ghat_Meta, ghat2= ghat_Meta2, var_ghat=var_ghat_Meta,table=table_M, g_var_Meta=var_g))
+}
+
+
+
+#' Run meta-GBLUP
+#'
+#' @param Z either a matrix or dataframe of a Standardized genotype.
+#' @param yval response variable
+#' @param gVar see `MAGP` for details.
+#' @param N see `MAGP` for details
+#' @param ... see `MAGP` for details
+#'
+#' @returns a list of `MAGP` output, and prediction accuracy and root mean square error.
+#' @export
+#'
+#' @examples
+#' grm <- GRM_VR(geno, 4)
+#' fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
+#' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
+#' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
+#'
+#' zm1 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTO),]
+#' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
+#' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
+#'
+#' ghat1 <- run_gwa(fm, zm1)
+#' ghat2 <- run_gwa(fm2, zm2)
+#' ghat3 <- run_gwa(fm3, zm3)
+#'
+#' N=c(nrow(phen_AYTO), nrow(phen_AYTS), nrow(phen_PYTS))
+#' fm <- run_meta(zm1, phen_AYTO$Biomass, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]], ghat2, fm3$sigma[[1]], ghat3)
+#'
+run_meta <- function(Z, yval, gVar=NULL, N, ...){
+  metaT <- MAGP(gVar, N, ...)
+  if(is.null(gVar)){
+    metaU <- Z%*%metaT$ghat
+    acc <- cor(yval,  metaU)
+    rmse <- rmse(yval,  metaU)
+  }
+  else{
+    metaU <- Z%*%metaT$ghat2
+    acc <- cor(yval,  metaU)
+    rmse <- rmse(yval,  metaU)
+  }
+  return(list(metaT=metaT,acc=acc,rmse=rmse))
 }
