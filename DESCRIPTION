@@ -12,7 +12,8 @@ Imports:
     kableExtra,
     knitr,
     Metrics,
-    nlme
+    nlme,
+    skimr
 Depends: 
     R (>= 4.5.0),
     regress (>= 1.3-22)

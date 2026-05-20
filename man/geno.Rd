@@ -7,13 +7,18 @@
 \format{
 A data frame with 600 rows (200 each of germplasm AYT-S, AYT-O, and PYT-S) and 17181 SNP columns
 }
+\source{
+Norman A, Taylor J, Tanaka E, et al (2017) Increased genomic prediction accuracy in wheat breeding using a large Australian panel. Theoretical and Applied Genetics 130(12):2543–2555
+}
 \usage{
 geno
 }
 \description{
 A subset of data from the wheat genotype file
 }
-\references{
-Norman A, Taylor J, Tanaka E, et al (2017) Increased genomic prediction accuracy in wheat breeding using a large Australian panel. Theoretical and Applied Genetics 130(12):2543–2555
+\examples{
+
+# First 5 rows and columns
+geno[1:5, 1:5]
 }
 \keyword{datasets}

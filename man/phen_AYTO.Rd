@@ -5,21 +5,26 @@
 \alias{phen_AYTO}
 \title{Wheat phenotype data 1}
 \format{
-A dataframe with 200 rows and 4 columns. The variables are as follows:
+A data frame with 200 rows and 4 columns. The variables are as follows:
 
 \describe{
 \item{Range}{Plot size ranges. There are 24 range levels}
-\item{Rows}{Plot size rows. There are 476 row levels}
+\item{Row}{Plot size rows. There are 476 row levels}
 \item{Biomass}{response variable. This is a discrete trait, ranging from 3 to 9}
+\item{adj_BM}{adjusted response variable. This is a response variable adjusted for the range and row effects}
 }
+}
+\source{
+Norman A, Taylor J, Tanaka E, et al (2017) Increased genomic prediction accuracy in wheat breeding using a large Australian panel. Theoretical and Applied Genetics 130(12):2543–2555
 }
 \usage{
 phen_AYTO
 }
 \description{
-A subset of data from the wheat phenotype file. It contains only the AYT-O germplasm.
+A subset of data from the wheat phenotype. It contains only the AYT-O germplasm.
 }
-\references{
-Norman A, Taylor J, Tanaka E, et al (2017) Increased genomic prediction accuracy in wheat breeding using a large Australian panel. Theoretical and Applied Genetics 130(12):2543–2555
+\examples{
+skimr::skim(phen_AYTO)
+
 }
 \keyword{datasets}
