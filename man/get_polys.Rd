@@ -21,3 +21,6 @@ polygenic estimates of the source population
 \description{
 Obtain polygenic estimates with source population
 }
+\author{
+Blessing Olabosoye
+}

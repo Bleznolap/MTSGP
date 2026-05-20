@@ -22,18 +22,25 @@ a dataframe containing SNP effects and their variances.
 Run SNP effects and variances
 }
 \examples{
+# Compute genomic relationship matrix ----------------------------------
 grm <- GRM_VR(geno, 4)
 
+# Fit GBLUP models -----------------------------------------------------
 fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 
+# Compute standardized genotype ----------------------------------------
 zm1 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTO),]
 zm2 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTS),]
 zm3 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_PYTS),]
 
+# Obtain SNP effects and their variances ------------------------------
 ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
 ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
 ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 
+}
+\author{
+Blessing Olabosoye
 }

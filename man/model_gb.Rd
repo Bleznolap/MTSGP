@@ -26,9 +26,15 @@ an object of class gblup. See ?gwaR::gblup for details.
 Compute GBLUP
 }
 \examples{
+# Compute genomic relationship matrix ----------------------------------
 grm <- GRM_VR(geno, 4)
+
+# Fit GBLUP models -----------------------------------------------------
 fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 
+}
+\author{
+Blessing Olabosoye
 }

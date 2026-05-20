@@ -17,3 +17,6 @@ a dataframe containing target phenotype and polygenic estimate of the source pop
 \description{
 Add polygenic estimate to target population phenotype
 }
+\author{
+Blessing Olabosoye
+}

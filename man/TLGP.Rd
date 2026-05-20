@@ -33,20 +33,29 @@ This function fits Gaussian linear mixed model using transfer learning for genom
 fixed terms in the model. It leverages knowledge gain from source population(s) to improve the target population's prediction.
 }
 \examples{
+# Compute genomic relationship matrix ----------------------------------
 grm <- GRM_VR(geno, 4)
+
+# Fit GBLUP for source and target populations --------------------------
 fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 
+# Obtain standardized genotype for target and source populations
 zm1 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTO),]
 zm2 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTS),]
 zm3 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_PYTS),]
 
-ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
+# Obtain SNP effects for source populations -----------------------------
 ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
 ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 
-TL_fm <- TLGP(Z=zm1, yT=phen_AYTO, gHat=list(ghat1, ghat2, ghat3), GRM=grm$GRM,
-              random=c('Range', 'Row'), rsp="Biomass")
+TL_fm <- TLGP(Z=zm1, yT=phen_AYTO, gHat=list(ghat2, ghat3), GRM=grm$GRM,
+              random=c('Range', 'Row'), rsp="Biomass", v=4)
 
+head(TL_fm$ghat_TL)
+
+}
+\author{
+Blessing Olabosoye
 }

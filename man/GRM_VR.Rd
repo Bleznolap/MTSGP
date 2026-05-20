@@ -18,8 +18,12 @@ a list including genomic relationship matrix, allele frequency, and standardized
 Compute a genomic relationship matrix
 }
 \examples{
+# Compute genomic relationship matrix ----------------------------------
 grm <- GRM_VR(geno, 4)
 summary(diag(grm$GRM))
 dim(grm$zmat)
 
+}
+\author{
+Blessing Olabosoye
 }

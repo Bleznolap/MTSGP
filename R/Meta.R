@@ -136,7 +136,7 @@ MAGP <- function(gVar=NULL,N, ...){
 #' N=c(nrow(phen_AYTO), nrow(phen_AYTS), nrow(phen_PYTS))
 #' fm <- run_meta(zm1, phen_AYTO$adj_BM, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]],
 #'  ghat2, fm3$sigma[[1]], ghat3)
-#' haed(fm$metaT$ghat2) # Meta SNP effects
+#' head(fm$metaT$ghat2) # Meta SNP effects
 #'
 #' # Obtain prediction metrics --------------------------------------------
 #' fm$acc # prediction accuracy
