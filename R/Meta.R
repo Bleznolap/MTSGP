@@ -13,6 +13,10 @@
 #' @author Blessing Olabosoye
 #' @export
 #'
+#' @importFrom utils head
+#' @importFrom kableExtra kable kable_styling
+#' @importFrom knitr kable
+#'
 MAGP <- function(gVar=NULL,N, ...){
   num <- N
   objs <- list(...)
@@ -98,10 +102,13 @@ MAGP <- function(gVar=NULL,N, ...){
 #'
 #' @returns a list of `MAGP` output, and prediction accuracy and root mean square error.
 #' @export
+#' @importFrom gwaR gblup gwas
+#' @importFrom stats cor
+#' @importFrom Metrics rmse
 #'
 #' @examples
 #' grm <- GRM_VR(geno, 4)
-#' fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
+#' fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 #' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 #' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 #'
@@ -109,12 +116,13 @@ MAGP <- function(gVar=NULL,N, ...){
 #' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
 #' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
 #'
-#' ghat1 <- run_gwa(fm, zm1)
-#' ghat2 <- run_gwa(fm2, zm2)
-#' ghat3 <- run_gwa(fm3, zm3)
+#' ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
+#' ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
+#' ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 #'
 #' N=c(nrow(phen_AYTO), nrow(phen_AYTS), nrow(phen_PYTS))
-#' fm <- run_meta(zm1, phen_AYTO$Biomass, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]], ghat2, fm3$sigma[[1]], ghat3)
+#' fm <- run_meta(zm1, phen_AYTO$Biomass, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]],
+#'  ghat2, fm3$sigma[[1]], ghat3)
 #'
 run_meta <- function(Z, yval, gVar=NULL, N, ...){
   metaT <- MAGP(gVar, N, ...)

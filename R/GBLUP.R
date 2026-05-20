@@ -35,9 +35,15 @@ GRM_VR <- function(x, v=2){
 #' @param fixed Specific the variables to include as fixed term. Each term must be of equal length as the phenotype. Default is NULL.
 #' @param random specific the variables to include as random term. Each term must be of equal length as the phenotype
 #' @param pos indicate variance components to be positive ('T'). 'F' by default. It is important for multivariate models with negative variances (See ?regress).
+#' @param rsp a string name for the response variable.
 #'
 #' @returns an object of class gblup. See ?gwaR::gblup for details.
 #' @export
+#'
+#' @importFrom gwaR gblup gwas
+#' @importFrom stats formula
+#' @importFrom regress regress
+#' @importFrom nlme getCovariateFormula
 #'
 #' @examples
 #' grm <- GRM_VR(geno, 4)
@@ -52,7 +58,7 @@ model_gb<-function(G_mtr,pheno,rsp,fixed=NULL,random, pos='F'){
     cat("..........................................................", "\n")
     gb<-gblup(rsp = rsp,data = pheno,pos = rep(pos, 2+length(random)),
               design =  c(formula(paste(" ~ ", paste(fixed,collapse = " + "))),
-                          (formula(paste("~", random)))),G = G_mtr)
+                          (formula(paste("~", paste(random,collapse = " + "))))),G = G_mtr)
     print(summary(gb, fe=TRUE))
     }
   else if(is.null(fixed)){
@@ -78,20 +84,30 @@ model_gb<-function(G_mtr,pheno,rsp,fixed=NULL,random, pos='F'){
 #' @returns a dataframe containing SNP effects and their variances.
 #' @export
 #'
+#' @importFrom gwaR gblup gwas
+#'
 #' @examples
 #' grm <- GRM_VR(geno, 4)
+#'
+#' fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
+#' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
+#' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
+#'
 #' zm1 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTO),]
 #' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
 #' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
 #'
-#' ghat1 <- run_gwa(fm, zm1)
-#' ghat2 <- run_gwa(fm2, zm2)
-#' ghat3 <- run_gwa(fm3, zm3)
+#' ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
+#' ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
+#' ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 #'
 run_gwa<- function(gb, g, scale=TRUE, v=2){
   if(scale == TRUE){
-    p <- colMeans(g)/2
-    Z <-sweep(g,2,2*p)/sqrt(sum(v*p*(1-p)))
+    p0 <- colMeans(g)/2
+    maf <- pmin(p0,1-p0) > 0.05;
+    gen <- g[,maf];
+    p1 <- colMeans(gen)/2;
+    Z <-sweep(gen,2,2*p1)/sqrt(sum(v*p1*(1-p1)))
     gw <- gwas(gb, t(Z))
   }
   else {
@@ -101,9 +117,7 @@ run_gwa<- function(gb, g, scale=TRUE, v=2){
   cat("Estimated SNP Effect and its variance:", "\n")
   print(gw[1:5, ])
   cat(".........................................", "\n")
-  cat("Summary of GWA:", "\n")
-  print(summary(gw))
-  cat(".........................................", "\n")
+
   return(gw)
 }
 
@@ -144,6 +158,7 @@ get_polys<- function(g, gwa, scale=TRUE, v=2){
 #'
 add_poly <- function(y, ...) {
   if(is.list(...)==TRUE){
+    poly_vars <- c(...)
     for (i in seq_along(poly_vars)) {
       column_name <- paste0("poly", i)
       y[[column_name]] <- poly_vars[[i]]

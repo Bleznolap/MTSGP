@@ -4,7 +4,7 @@
 \alias{TLGP}
 \title{Transfer learning for Genomic Prediction}
 \usage{
-TLGP(Z, yT, gHat, GRM, scale = FALSE, random, rsp, pos = NULL)
+TLGP(Z, yT, gHat, GRM, random, rsp, v = 2, pos = "F", scale = FALSE)
 }
 \arguments{
 \item{Z}{standardized genotype matrix.}
@@ -15,19 +15,26 @@ TLGP(Z, yT, gHat, GRM, scale = FALSE, random, rsp, pos = NULL)
 
 \item{GRM}{genomic relationship matrix for the target population. Obtained from \code{GRM_VR()} function.}
 
-\item{scale}{whether to standardize the genotype. Standardize implies to scale and center the genotype.}
-
 \item{random}{a list of random variables.}
+
+\item{rsp}{a string name for the response variable.}
+
+\item{v}{single value for scaling the genotype. Default is 2.}
+
+\item{pos}{indicate variance components to be positive ('T'). 'F' by default. It is important for multivariate models with negative variances (See ?regress).}
+
+\item{scale}{whether to standardize the genotype. Standardize implies to scale and center the genotype.}
 }
 \value{
 a list containing a dataframe containing target phenotype and polygenic estimate of the source populations, an object of the class gblup, and TL SNP effects
 }
 \description{
-Transfer learning for Genomic Prediction
+This function fits Gaussian linear mixed model using transfer learning for genomic prediction. The transferring effects are considered
+fixed terms in the model. It leverages knowledge gain from source population(s) to improve the target population's prediction.
 }
 \examples{
 grm <- GRM_VR(geno, 4)
-fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
+fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 
@@ -35,10 +42,11 @@ zm1 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTO),]
 zm2 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_AYTS),]
 zm3 <- grm$zmat[rownames(grm$zmat)\%in\%rownames(phen_PYTS),]
 
-ghat1 <- run_gwa(fm, zm1)
-ghat2 <- run_gwa(fm2, zm2)
-ghat3 <- run_gwa(fm3, zm3)
+ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
+ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
+ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 
-TL_fm <- TLGP(zm1, phen_AYTO, gHat=list(ghat1, ghat2, ghat3), grm$GRM, random=c('Range', 'Row'), "Biomass")
+TL_fm <- TLGP(Z=zm1, yT=phen_AYTO, gHat=list(ghat1, ghat2, ghat3), GRM=grm$GRM,
+              random=c('Range', 'Row'), rsp="Biomass")
 
 }

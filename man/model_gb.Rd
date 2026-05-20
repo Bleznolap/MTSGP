@@ -11,7 +11,7 @@ model_gb(G_mtr, pheno, rsp, fixed = NULL, random, pos = "F")
 
 \item{pheno}{a dataframe containing the response variable and the random term. If the model will include a fixed term, it should be included in this dataframe.}
 
-\item{rsp}{specific the response variable name from the phenotype}
+\item{rsp}{a string name for the response variable.}
 
 \item{fixed}{Specific the variables to include as fixed term. Each term must be of equal length as the phenotype. Default is NULL.}
 
@@ -26,6 +26,7 @@ an object of class gblup. See ?gwaR::gblup for details.
 Compute GBLUP
 }
 \examples{
+grm <- GRM_VR(geno, 4)
 fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
