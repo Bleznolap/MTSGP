@@ -9,7 +9,10 @@
 #' @returns a list including genomic relationship matrix, allele frequency, and standardized genotype matrix
 #' @export
 #'
+#' @author Blessing Olabosoye
+#'
 #' @examples
+#' # Compute genomic relationship matrix ----------------------------------
 #' grm <- GRM_VR(geno, 4)
 #' summary(diag(grm$GRM))
 #' dim(grm$zmat)
@@ -45,8 +48,13 @@ GRM_VR <- function(x, v=2){
 #' @importFrom regress regress
 #' @importFrom nlme getCovariateFormula
 #'
+#' @author Blessing Olabosoye
+#'
 #' @examples
+#' # Compute genomic relationship matrix ----------------------------------
 #' grm <- GRM_VR(geno, 4)
+#'
+#' # Fit GBLUP models -----------------------------------------------------
 #' fm <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 #' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 #' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
@@ -86,17 +94,23 @@ model_gb<-function(G_mtr,pheno,rsp,fixed=NULL,random, pos='F'){
 #'
 #' @importFrom gwaR gblup gwas
 #'
+#' @author Blessing Olabosoye
+#'
 #' @examples
+#' # Compute genomic relationship matrix ----------------------------------
 #' grm <- GRM_VR(geno, 4)
 #'
+#' # Fit GBLUP models -----------------------------------------------------
 #' fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 #' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 #' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 #'
+#' # Compute standardized genotype ----------------------------------------
 #' zm1 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTO),]
 #' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
 #' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
 #'
+#' # Obtain SNP effects and their variances ------------------------------
 #' ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
 #' ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
 #' ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
@@ -132,6 +146,8 @@ run_gwa<- function(gb, g, scale=TRUE, v=2){
 #' @returns polygenic estimates of the source population
 #' @export
 #'
+#' @author Blessing Olabosoye
+#'
 
 get_polys<- function(g, gwa, scale=TRUE, v=2){
   if(scale == TRUE){
@@ -155,6 +171,8 @@ get_polys<- function(g, gwa, scale=TRUE, v=2){
 #'
 #' @returns a dataframe containing target phenotype and polygenic estimate of the source populations
 #' @export
+#'
+#' @author Blessing Olabosoye
 #'
 add_poly <- function(y, ...) {
   if(is.list(...)==TRUE){

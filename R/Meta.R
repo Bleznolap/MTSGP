@@ -92,10 +92,15 @@ MAGP <- function(gVar=NULL,N, ...){
 
 
 
-#' Run meta-GBLUP
 #'
-#' @param Z either a matrix or dataframe of a Standardized genotype.
-#' @param yval response variable
+#' @title Run meta-GBLUP
+#' @aliases MA-GBLUP
+#' @description
+#' This functions computes the meta-GBLUP (MA-GBLUP) using summary statistics of the source populations.
+#'
+#' @details After fitting the MA-GBLUP model, the function computes prediction metrics: correlation (accuracy) and rmse between phenotype (or adj. phenotype) of the target population and the MA-GBLUP GEBV.
+#' @param Z either a matrix or dataframe of a standardized genotype.
+#' @param yval response variable. Either the raw phenotype or phenotype adjusted for fixed and/random effects to be used for computing prediction metrics.
 #' @param gVar see `MAGP` for details.
 #' @param N see `MAGP` for details
 #' @param ... see `MAGP` for details
@@ -106,23 +111,36 @@ MAGP <- function(gVar=NULL,N, ...){
 #' @importFrom stats cor
 #' @importFrom Metrics rmse
 #'
+#' @author Blessing Olabosoye
+#'
 #' @examples
+#' # Compute genomic relationship matrix ----------------------------------
 #' grm <- GRM_VR(geno, 4)
+#'
+#' # Fit GBLUP model for source and target populations --------------------
 #' fm1 <- model_gb(grm$GRM, phen_AYTO, "Biomass", random=c('Range', 'Row'))
 #' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 #' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 #'
+#' # Compute standardized genotype for source and target populations ------
 #' zm1 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTO),]
 #' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
 #' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
 #'
+#' # Obtain SNP effects and their variances for source and target populations --
 #' ghat1 <- run_gwa(fm1, zm1, scale=FALSE)
 #' ghat2 <- run_gwa(fm2, zm2, scale=FALSE)
 #' ghat3 <- run_gwa(fm3, zm3, scale=FALSE)
 #'
+#' # Fit MAGBLUP ----------------------------------------------------------
 #' N=c(nrow(phen_AYTO), nrow(phen_AYTS), nrow(phen_PYTS))
-#' fm <- run_meta(zm1, phen_AYTO$Biomass, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]],
+#' fm <- run_meta(zm1, phen_AYTO$adj_BM, gVar=fm1$sigma[[1]], N,fm2$sigma[[1]],
 #'  ghat2, fm3$sigma[[1]], ghat3)
+#' haed(fm$metaT$ghat2) # Meta SNP effects
+#'
+#' # Obtain prediction metrics --------------------------------------------
+#' fm$acc # prediction accuracy
+#' fm$rmse # RMSE
 #'
 run_meta <- function(Z, yval, gVar=NULL, N, ...){
   metaT <- MAGP(gVar, N, ...)
