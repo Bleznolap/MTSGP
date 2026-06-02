@@ -1,12 +1,17 @@
 
 
 
-#' Compute a genomic relationship matrix
+#' @title Compute a genomic relationship matrix
+#' @description This function compute a genomic relationship matrix using VanRaden's first method.
 #'
 #' @param x requires a genotype file.
 #' @param v single value for scaling the genotype. Default is 2.
 #'
 #' @returns a list including genomic relationship matrix, allele frequency, and standardized genotype matrix
+#' \item{freq0}{Initial allele frequency before MAF > 0.05}
+#' \item{freq}{Final allele frequency after MAF > 0.05}
+#' \item{zmat}{Standardized (centered and scaled) genotype matrix}
+#' \item{GRM}{Genomic relationship matrix}
 #' @export
 #'
 #' @author Blessing Olabosoye
@@ -26,7 +31,7 @@ GRM_VR <- function(x, v=2){
   p1 <- colMeans(gen)/2;
   z0 <- sweep(gen, 2, 2*p1)/sqrt(sum(v*p1*(1-p1)));
   G0 <- tcrossprod(z0);
-  return(list( freg0=p0, freq=p1, zmat=z0, GRM=G0))
+  return(list(freq0=p0, freq=p1, zmat=z0, GRM=G0))
   }
 
 
@@ -166,10 +171,10 @@ get_polys<- function(g, gwa, scale=TRUE, v=2){
 
 #' Add polygenic estimate to target population phenotype
 #'
-#' @param y a dataframe containing the target population phenotype
+#' @param y a dataframe containing the target population's phenotype
 #' @param ... argument containing the polygenic estimates for transfer learning
 #'
-#' @returns a dataframe containing target phenotype and polygenic estimate of the source populations
+#' @returns a dataframe containing target population's phenotype and polygenic estimate of the source populations
 #' @export
 #'
 #' @author Blessing Olabosoye

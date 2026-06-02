@@ -13,7 +13,11 @@
 #' @param pos indicate variance components to be positive ('T'). 'F' by default. It is important for multivariate models with negative variances (See ?regress).
 #' @param v single value for scaling the genotype. Default is 2.
 #'
-#' @returns a list containing a dataframe containing target phenotype and polygenic estimate of the source populations, an object of the class gblup, and TL SNP effects
+#' @returns a list containing a dataframe containing target population phenotype and polygenic estimate of the source populations, an object of the class gblup, and estimated TL-SNP effects
+#' \item{ypoly}{A dataframe containing target population phenotype and polygenic estimate of the source populations}
+#' \item{gpred}{Genomic prediction model out for TL}
+#' \item{ghat_TL}{Estimated TL-SNP effects for the target population}
+#'
 #' @export
 #'
 #' @importFrom regress regress
@@ -32,7 +36,7 @@
 #' fm2 <- model_gb(grm$GRM, phen_AYTS, "Biomass", random=c('Range', 'Row'))
 #' fm3 <- model_gb(grm$GRM, phen_PYTS, "Biomass", random=c('Range', 'Row'))
 #'
-#' # Obtain standardized genotype for target and source populations
+#' # Obtain standardized genotype for target and source populations -------
 #' zm1 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTO),]
 #' zm2 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_AYTS),]
 #' zm3 <- grm$zmat[rownames(grm$zmat)%in%rownames(phen_PYTS),]
@@ -46,7 +50,7 @@
 #'
 #' head(TL_fm$ghat_TL)
 #'
-TLGP <- function(Z, yT, gHat, GRM, random, rsp,v=2,pos='F', scale=FALSE){
+TLGP <- function(Z, yT, gHat, GRM, random, rsp,v=2,pos=NULL, scale=FALSE){
   yp <- gHat
   for(i in seq_along(yp)){
     yp[[i]] <- get_polys(Z, gHat[[i]], scale = scale)
@@ -68,5 +72,5 @@ TLGP <- function(Z, yT, gHat, GRM, random, rsp,v=2,pos='F', scale=FALSE){
     ghat_TL <- ghat_TL+(gpred$coefm[poly[i],1]*gHat[[i]]$ghat)
   }
 
-  return(list(ypoly=yp, gpred=gpred, ghat_TL= ghat_TL))
+  return(list(ypoly=yc, gpred=gpred, ghat_TL= ghat_TL))
 }

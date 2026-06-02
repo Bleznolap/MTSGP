@@ -7,9 +7,18 @@
 #' @param N a vector of sample size for the training population
 #' @param ... additional arguments. A concatenation of genetic variance and a dataframe containing SNP effects(ghat) and their variances (var_ghat). For instance:
 #'        c(gv1, df_SNP1, gV2, df_SNP2), where gV1 and df_SNP1 are the genetic variance and dataframe containing SNP effects and their variances for population 1.
-#'        In the SNP dataframe, ensure the columns are ghat for SNP effects and var_ghat for variance of SNP effects.
+#'        In the SNP dataframe, ensure the columns are ghat for SNP effects and var_ghat for variance of SNP effects.This can be obtained using `run_gwa`. See ?run_gwa for details.
 #'
 #' @returns A list of meta-estimated fixed SNP effects, SNP effects with meta-genetic variance, SNP effects with validation population genetic variance, variance of SNP effects with meta-genetic variance, and meta-genetic variance
+#' \item{results}{A list of outputs for each of the population that includes beta coefficients, varinace of beta coefficients, weights, and genetic variance}
+#' \item{table}{A table with 6 rows showing beta coefficients, meta-standard error, and meta-SNP effects}
+#' \item{beta}{Estimated meta-beta coeffients}
+#' \item{SE}{Estimated meta-standard error}
+#' \item{ghat}{Estimated meta-SNP effects when using weighted genetic variance}
+#' \item{ghat2}{Estimated meta-SNP effects when using validation population's genetic variance}
+#' \item{var_ghat}{Estimated variance of meta-SNP effects when using weighted genetic variance}
+#' \item{gVarM}{Estimated weighted genetic variance}
+#'
 #' @author Blessing Olabosoye
 #' @export
 #'
@@ -36,7 +45,6 @@ MAGP <- function(gVar=NULL,N, ...){
     varB<- (g_var)^2/gwa$var_ghat
     wgt <- 1/varB
     wgt[is.na(wgt)] <- 0
-    SE <- 1/sqrt(wgt)
     beta <- (gwa$ghat*varB)/g_var
     beta[is.na(beta)] <- 0
 
@@ -80,14 +88,14 @@ MAGP <- function(gVar=NULL,N, ...){
   }
 
   var_ghat_Meta <- var_g^2/(SE_Meta^2)
-  table_M <- {combined_table <- cbind(head(SE_Meta), head(beta_Meta), head(ghat_Meta))
+  table_M <- {combined_table <- cbind( head(beta_Meta),head(SE_Meta), head(ghat_Meta))
 
   kable(combined_table, caption = "Meta analysis table (First 6 rows)",
-        col.names = c("SE_Meta","beta_Meta", "ghat_Meta"), align = "c", booktabs = T) |>
+        col.names = c("beta_Meta","SE_Meta", "ghat_Meta"), align = "c", booktabs = T) |>
     kable_styling(latex_options = "scale_up")}
 
-  return(list(results=results, beta_Meta=beta_Meta, SE_Meta=SE_Meta,
-              ghat= ghat_Meta, ghat2= ghat_Meta2, var_ghat=var_ghat_Meta,table=table_M, g_var_Meta=var_g))
+  return(list(results=results, table=table_M, beta=beta_Meta, SE=SE_Meta,
+              ghat= ghat_Meta, ghat2= ghat_Meta2, var_ghat=var_ghat_Meta,gVarM=var_g))
 }
 
 
@@ -101,11 +109,15 @@ MAGP <- function(gVar=NULL,N, ...){
 #' @details After fitting the MA-GBLUP model, the function computes prediction metrics: correlation (accuracy) and rmse between phenotype (or adj. phenotype) of the target population and the MA-GBLUP GEBV.
 #' @param Z either a matrix or dataframe of a standardized genotype.
 #' @param yval response variable. Either the raw phenotype or phenotype adjusted for fixed and/random effects to be used for computing prediction metrics.
-#' @param gVar see `MAGP` for details.
+#' @param gVar see `MAGP` for details. Default is NULL.
 #' @param N see `MAGP` for details
 #' @param ... see `MAGP` for details
 #'
 #' @returns a list of `MAGP` output, and prediction accuracy and root mean square error.
+#' \item{meta}{Output of MAGP}
+#' \item{acc}{Prediciton accuracy}
+#' \item{rmse}{Prediciton RMSE}
+#'
 #' @export
 #' @importFrom gwaR gblup gwas
 #' @importFrom stats cor
